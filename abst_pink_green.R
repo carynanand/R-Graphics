@@ -1,37 +1,18 @@
-#!/usr/bin/env Rscript
-# ---------------------------------------------------------------------------
-# Abstract "watermelon" region art in base R (no packages required).
-#
-# Idea: scatter many random shapes (diagonal lines, ellipses, circles, wavy
-# curves, polygons) over a canvas. Every pixel gets a "signature" = which
-# shapes it is inside of. Pixels with the same signature form one region.
-#   * Each region is filled with a random shade from either a GREEN palette
-#     or a PINK/RED palette. The palette flips every time you cross into or
-#     out of a "flip" shape (ellipses and polygons), which is what makes the
-#     pink blobs sit on top of the green background.
-#   * Region borders are found by comparing neighbouring pixels and are drawn
-#     in a dusty mauve line colour.
-# Change `seed` for a completely different piece.
-# ---------------------------------------------------------------------------
-
 seed   <- 42
 n      <- 900                # image resolution (n x n pixels)
-out    <- "watermelon_art.png"
+out    <- "abst_pink_green.png"
 set.seed(seed)
 
-# ---- palettes & line colour ------------------------------------------------
 greens <- c("#2EEA66", "#45E0AA", "#2FA57F", "#22785A",
             "#13593A", "#143C32", "#28B04F", "#1B5A44")
 pinks  <- c("#EA2B3C", "#CC2649", "#EA7C9B", "#EB3B72", "#EC6285")
 line_col <- "#B8486E"
 
-# ---- coordinate grids (row 1 = top of image) -------------------------------
 xs <- seq(0, 1, length.out = n)
 ys <- seq(1, 0, length.out = n)
 X  <- matrix(rep(xs, each  = n), n, n)
 Y  <- matrix(rep(ys, times = n), n, n)
 
-# ---- shape constructors: each returns a logical n x n matrix ---------------
 half_plane <- function(theta, offset)            # line at angle theta (radians)
   (-sin(theta) * X + cos(theta) * Y) > offset
 
@@ -58,7 +39,6 @@ polygon_mask <- function(vx, vy) {               # vectorised ray casting
   matrix(inside, n, n)
 }
 
-# ---- build the shape list --------------------------------------------------
 shapes <- list()          # each element: list(mask = <matrix>, flip = TRUE/FALSE)
 add <- function(mask, flip) shapes[[length(shapes) + 1]] <<- list(mask = mask, flip = flip)
 
