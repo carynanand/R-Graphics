@@ -78,7 +78,7 @@ for (k in 1:2) {
   add(polygon_mask(cx + r * cos(ang), cy + r * sin(ang)), TRUE)
 }
 
-# ---- label regions by combined shape signature -----------------------------
+#label regions by combined shape signature
 id     <- matrix(0L, n, n)
 parity <- matrix(0L, n, n)
 for (s in shapes) {
@@ -87,7 +87,7 @@ for (s in shapes) {
   if (s$flip) parity <- xor(parity, s$mask) * 1L
 }
 
-# ---- colour every region ---------------------------------------------------
+#colour every region
 nreg    <- max(id)
 first   <- match(seq_len(nreg), as.vector(id))          # a pixel from each region
 reg_par <- as.vector(parity)[first]
@@ -96,7 +96,7 @@ reg_col <- ifelse(reg_par == 1L,
                   sample(greens, nreg, replace = TRUE))
 img <- matrix(reg_col[id], n, n)
 
-# ---- draw region borders ---------------------------------------------------
+#draw region borders 
 edge <- matrix(FALSE, n, n)
 edge[, -n] <- edge[, -n] | (id[, -n] != id[, -1])       # horizontal neighbour
 edge[-n, ] <- edge[-n, ] | (id[-n, ] != id[-1, ])       # vertical neighbour
@@ -105,7 +105,7 @@ thick[-1, ] <- thick[-1, ] | edge[-n, ]
 thick[, -1] <- thick[, -1] | edge[, -n]
 img[thick]  <- line_col
 
-# ---- save ------------------------------------------------------------------
+#saving
 png(out, width = n, height = n)
 par(mar = c(0, 0, 0, 0))
 plot.new()
