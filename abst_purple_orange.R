@@ -1,36 +1,21 @@
-#!/usr/bin/env Rscript
-# ---------------------------------------------------------------------------
-# Abstract "pumpkin" region art in base R (no packages required).
-#
-# Same technique as the watermelon script: scatter shapes over a canvas, give
-# every pixel a signature of which shapes contain it, treat each unique
-# signature as one region, fill regions with random shades, then draw borders
-# where neighbouring pixels belong to different regions.
-#
-# Palette logic: the background regions are ORANGE / RED / YELLOW. Every time
-# you cross into or out of a "flip" shape (ellipses, polygons) the palette
-# swaps to PURPLE, so purple blobs appear where those shapes overlap.
-# Change `seed` for a completely different piece.
-# ---------------------------------------------------------------------------
-
 seed <- 7
 n    <- 900                 # image resolution (n x n pixels)
 out  <- "pumpkin_art.png"
 set.seed(seed)
 
-# ---- palettes & line colour ------------------------------------------------
+#palettes & line colour
 oranges <- c("#FF7A0F", "#FF8A4C", "#FFA020", "#FF5A0A", "#E85A2A",
              "#D84C08", "#FF3418", "#C22610", "#FFC24A", "#FFAA5A", "#E67C4A")
 purples <- c("#8A0AB4", "#7A38E0", "#C84AF8", "#701A78", "#6A22F0")
 line_col <- "#A050B8"
 
-# ---- coordinate grids (row 1 = top of image) -------------------------------
+#coordinate grids (row 1 = top of image) 
 xs <- seq(0, 1, length.out = n)
 ys <- seq(1, 0, length.out = n)
 X  <- matrix(rep(xs, each  = n), n, n)
 Y  <- matrix(rep(ys, times = n), n, n)
 
-# ---- shape constructors: each returns a logical n x n matrix ---------------
+# shape constructors: each returns a logical n x n matrix
 half_plane <- function(theta, offset)            # line at angle theta (radians)
   (-sin(theta) * X + cos(theta) * Y) > offset
 
@@ -56,7 +41,7 @@ polygon_mask <- function(vx, vy) {               # vectorised ray casting
   matrix(inside, n, n)
 }
 
-# ---- build the shape list --------------------------------------------------
+#build the shape list
 shapes <- list()          # each element: list(mask = <matrix>, flip = TRUE/FALSE)
 add <- function(mask, flip) shapes[[length(shapes) + 1]] <<- list(mask = mask, flip = flip)
 
@@ -83,11 +68,11 @@ for (k in 1:2)
   add(ellipse(runif(1), runif(1), runif(1, 0.15, 0.35), runif(1, 0.2, 0.4),
               runif(1, 0, pi)), FALSE)
 
-# 6) a pointed polygon (like the "roof" near the top of the original)
+# 6) a pointed polygon 
 add(polygon_mask(c(0.05, 0.53, 0.66, 0.60, 0.20),
                  c(0.88, 0.85, 0.70, 0.45, 0.55)), TRUE)
 
-# ---- label regions by combined shape signature -----------------------------
+#label regions by combined shape signature
 id     <- matrix(0L, n, n)
 parity <- matrix(0L, n, n)
 for (s in shapes) {
@@ -96,7 +81,7 @@ for (s in shapes) {
   if (s$flip) parity <- xor(parity, s$mask) * 1L
 }
 
-# ---- colour every region ---------------------------------------------------
+#colour every region
 nreg    <- max(id)
 first   <- match(seq_len(nreg), as.vector(id))             # a pixel from each region
 reg_par <- as.vector(parity)[first]
@@ -105,7 +90,7 @@ reg_col <- ifelse(reg_par == 1L,
                   sample(oranges, nreg, replace = TRUE))
 img <- matrix(reg_col[id], n, n)
 
-# ---- draw region borders ---------------------------------------------------
+#draw region borders 
 edge <- matrix(FALSE, n, n)
 edge[, -n] <- edge[, -n] | (id[, -n] != id[, -1])          # horizontal neighbour
 edge[-n, ] <- edge[-n, ] | (id[-n, ] != id[-1, ])          # vertical neighbour
@@ -114,7 +99,7 @@ thick[-1, ] <- thick[-1, ] | edge[-n, ]
 thick[, -1] <- thick[, -1] | edge[, -n]
 img[thick]  <- line_col
 
-# ---- save ------------------------------------------------------------------
+#saving
 png(out, width = n, height = n)
 par(mar = c(0, 0, 0, 0))
 plot.new()
