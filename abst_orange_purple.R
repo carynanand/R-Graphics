@@ -16,7 +16,7 @@ ys <- seq(1, 0, length.out = n)
 X  <- matrix(rep(xs, each  = n), n, n)
 Y  <- matrix(rep(ys, times = n), n, n)
 
-# ---- shape constructors: each returns a logical n x n matrix ---------------
+#shape constructors: each returns a logical n x n matrix
 half_plane <- function(theta, offset)            # line at angle theta (radians)
   (-sin(theta) * X + cos(theta) * Y) > offset
 
@@ -43,7 +43,7 @@ polygon_mask <- function(vx, vy) {               # vectorised ray casting
   matrix(inside, n, n)
 }
 
-# ---- build the shape list --------------------------------------------------
+#shape list --------------------------------------------------
 shapes <- list()          # each element: list(mask = <matrix>, flip = TRUE/FALSE)
 add <- function(mask, flip) shapes[[length(shapes) + 1]] <<- list(mask = mask, flip = flip)
 
@@ -83,7 +83,7 @@ for (k in 1:2) {
   add(polygon_mask(cx + r * cos(ang), cy + r * sin(ang)), TRUE)
 }
 
-# ---- label regions by combined shape signature -----------------------------
+#label regions by combined shape signature -----------------------------
 id     <- matrix(0L, n, n)
 parity <- matrix(0L, n, n)
 for (s in shapes) {
@@ -92,7 +92,7 @@ for (s in shapes) {
   if (s$flip) parity <- xor(parity, s$mask) * 1L
 }
 
-# ---- colour every region ---------------------------------------------------
+#colour every region ---------------------------------------------------
 nreg    <- max(id)
 first   <- match(seq_len(nreg), as.vector(id))          # a pixel from each region
 reg_par <- as.vector(parity)[first]
@@ -101,7 +101,7 @@ reg_col <- ifelse(reg_par == 1L,
                   sample(purples, nreg, replace = TRUE))
 img <- matrix(reg_col[id], n, n)
 
-# ---- draw region borders ---------------------------------------------------
+#draw region borders ---------------------------------------------------
 edge <- matrix(FALSE, n, n)
 edge[, -n] <- edge[, -n] | (id[, -n] != id[, -1])       # horizontal neighbour
 edge[-n, ] <- edge[-n, ] | (id[-n, ] != id[-1, ])       # vertical neighbour
@@ -110,7 +110,7 @@ thick[-1, ] <- thick[-1, ] | edge[-n, ]
 thick[, -1] <- thick[, -1] | edge[, -n]
 img[thick]  <- line_col
 
-# ---- save ------------------------------------------------------------------
+#save ------------------------------------------------------------------
 png(out, width = n, height = n)
 par(mar = c(0, 0, 0, 0))
 plot.new()
